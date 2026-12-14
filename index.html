@@ -69,7 +69,7 @@ put('lambis_shell',1.9,1.215,-.45);
 put('binder_notebook',1.17,.762,-2.12,Math.PI/2,false,.6);
 put('ceiling_fan',0,H-.53,0);
 const dark=M({color:0x3b2316,roughness:.55}),mid=M({color:0x5e3b22,roughness:.55}),metal=M({color:0x9a8050,metalness:.8,roughness:.35}),black=M({color:0x17171a,roughness:.5});
-function rb(w,h,d){const r=Math.min(.012,Math.min(w,h,d)*.25),a=w/2-r,b=h/2-r,q=new T.Shape();q.moveTo(-a,-b);q.lineTo(a,-b);q.lineTo(a,b);q.lineTo(-a,b);const g=new T.ExtrudeGeometry(q,{depth:d-2*r,bevelThickness:r,bevelSize:r,bevelSegments:3});g.translate(0,0,-(d-2*r)/2);return g}
+function rb(w,h,d){const r=Math.min(.04,Math.min(w,h,d)*.25),a=w/2-r,b=h/2-r,q=new T.Shape();q.moveTo(-a,-b);q.lineTo(a,-b);q.lineTo(a,b);q.lineTo(-a,b);const g=new T.ExtrudeGeometry(q,{depth:d-2*r,bevelThickness:r,bevelSize:r,bevelSegments:5});g.translate(0,0,-(d-2*r)/2);return g}
 const grain=canvas(256,256,g=>{g.fillStyle='#d8c0a8';g.fillRect(0,0,256,256);for(let i=0;i<260;i++){const y=Math.random()*256;g.strokeStyle=Math.random()<.6?'#5a35201c':'#ffffff14';g.lineWidth=Math.random()*3;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(80,y+6,170,y-6,256,y);g.stroke()}});grain.wrapS=grain.wrapT=T.RepeatWrapping;for(const m of[dark,mid,wood]){m.map=grain;m.color.multiplyScalar(1.35)}
 function part(p,w,h,d,m,x,y,z){const o=new T.Mesh(rb(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
 const P=(w,h,d,m,x,y,z)=>part(S,w,h,d,m,x,y,z),block=(x0,x1,z0,z1)=>solid.push(new T.Box3(new T.Vector3(x0,0,z0),new T.Vector3(x1,2,z1)));
@@ -95,25 +95,27 @@ const rida=window.createQuietDaysRida(T,S);
 // desk, chair, computer
 loadExternal('dining_table',.65,.18,-2.15,1.4,0,true);
 loadExternal('CoffeeCart_01',1.55,0,.45,1.05,0,true);
-const chairFabric=M({color:0x343b3c,roughness:.96});
-P(.46,.12,.46,chairFabric,1.04,.52,-1.43);
-P(.44,.48,.08,chairFabric,1.04,.84,-1.18);
-for(const x of[.84,1.24])for(const z of[-1.63,-1.23])P(.045,.43,.045,dark,x,.255,z);
-for(const x of[.84,1.24])P(.045,.48,.045,dark,x,.69,-1.2);
-for(const x of[.79,1.29])P(.055,.05,.36,mid,x,.72,-1.43);
+const chairFabric=M({color:0x465349,roughness:.96});
+const chairSeat=part(S,.46,.46,.11,chairFabric,.68,.55,-1.43);chairSeat.rotation.x=-Math.PI/2;
+const chairBackShape=new T.Shape();chairBackShape.moveTo(-.2,-.23);chairBackShape.lineTo(.2,-.23);chairBackShape.lineTo(.2,.13);chairBackShape.quadraticCurveTo(.2,.24,.1,.24);chairBackShape.lineTo(-.1,.24);chairBackShape.quadraticCurveTo(-.2,.24,-.2,.13);chairBackShape.closePath();
+const chairBackGeometry=new T.ExtrudeGeometry(chairBackShape,{depth:.08,bevelEnabled:true,bevelThickness:.018,bevelSize:.018,bevelSegments:5});chairBackGeometry.translate(0,0,-.04);
+const chairBack=add(chairBackGeometry,chairFabric,.68,.84,-1.18);chairBack.castShadow=true;
+const chairInset=part(S,.32,.36,.025,M({color:0x586557,roughness:.98}),.68,.84,-1.128);chairInset.castShadow=true;
+P(.37,.045,.34,dark,.68,.47,-1.43);
+for(const x of[.52,.84]){const support=add(new T.CylinderGeometry(.014,.02,.42,12),mid,x,.79,-1.19);support.castShadow=true}
+for(const x of[.52,.84])for(const z of[-1.59,-1.27]){const leg=add(new T.CylinderGeometry(.014,.027,.49,12),mid,x,.255,z);leg.castShadow=true}
 const keysM=M({map:canvas(256,96,g=>{g.fillStyle='#222';g.fillRect(0,0,256,96);g.fillStyle='#c9c2b0';for(let r=0;r<5;r++)for(let c=0;c<14;c++)g.fillRect(5+c*18,5+r*18,14,14)})});
 P(.42,.025,.15,keysM,.6,.773,-1.98);const mouse=add(new T.SphereGeometry(.035,16,10),black,.93,.775,-1.98);mouse.scale.set(.8,.5,1.3);
 const off=new T.MeshBasicMaterial({color:0x0b0d10}),on=new T.MeshBasicMaterial({map:canvas(256,160,g=>{g.fillStyle='#1d3346';g.fillRect(0,0,256,160);g.fillStyle='#cfe0ea';g.font='18px sans-serif';g.textAlign='center';g.fillText('رسالة غير مقروءة (1)',128,84)})});
 P(.6,.38,.035,black,.65,1.1,-2.25);P(.04,.16,.04,black,.65,.84,-2.27);P(.22,.015,.16,black,.65,.767,-2.25);
 const scr=add(new T.PlaneGeometry(.56,.34),off,.65,1.1,-2.23);act(scr,'الحاسوب',()=>scr.material=scr.material==off?on:off);
-P(.46,.07,.44,black,.62,.47,-1.5);P(.44,.55,.06,black,.62,.86,-1.29);P(.06,.42,.06,metal,.62,.23,-1.5);P(.5,.04,.06,black,.62,.03,-1.5);P(.06,.04,.5,black,.62,.03,-1.5);
-block(.8,1.28,-1.69,-1.17);
+block(.42,.94,-1.7,-1.15);
 // wardrobe
 P(.04,2.05,1.2,dark,-2.22,1.03,1.2);for(const z of[.62,1.78])P(.55,2.05,.04,mid,-1.96,1.03,z);for(const y of[.06,2.05])P(.57,.07,1.24,dark,-1.95,y,1.2);
 P(.04,.04,1.12,metal,-1.96,1.75,1.2);[0x4a3b30,0x1c1c1f,0x55606b,0x6b4a3a].forEach((c,i)=>P(.4,.75,.07,M({color:c}),-1.97,1.34,.85+i*.22));
 let open=false;const doors=[[.62,1],[1.78,-1]].map(([z,d])=>{const g=new T.Group;g.position.set(-1.68,0,z);S.add(g);act(part(g,.035,1.92,.575,mid,0,1.05,d*.29),'الخزانة',()=>open=!open);part(g,.02,1.6,.4,dark,.022,1.05,d*.29);part(g,.03,.16,.025,metal,.045,1.05,d*.52);return[g,d]});block(-2.25,-1.66,.6,1.8);
 // bedside table and lamps
-P(.42,.05,.36,mid,-2.02,.55,-.23);P(.4,.18,.34,dark,-2.02,.44,-.23);for(const x of[-2.19,-1.85])for(const z of[-.37,-.09])P(.04,.36,.04,dark,x,.18,z);block(-2.25,-1.8,-.45,-.03);
+P(.48,.06,.42,mid,-2.02,.58,-.23);P(.36,.14,.31,dark,-2.02,.43,-.23);P(.32,.08,.025,mid,-2.02,.435,-.055);for(const x of[-2.18,-1.86])for(const z of[-.35,-.11]){const leg=add(new T.CylinderGeometry(.016,.03,.36,12),dark,x,.18,z);leg.castShadow=true}add(new T.SphereGeometry(.018,12,8),metal,-2.02,.435,-.033);block(-2.25,-1.8,-.45,-.03);
 [0x6d2f2a,0x2f4a3c,0xb59a6a].forEach((c,i)=>P(.15,.03,.11,M({color:c}),-1.93,.59+i*.031,-.16));
 function tableLamp(x,y,z){const sh=M({color:0xe8cf9e,emissive:0xffb766,emissiveIntensity:.7,side:T.DoubleSide}),l=new T.PointLight(0xffb060,.55,3.5,2);l.position.set(x,y+.3,z);S.add(l);add(new T.CylinderGeometry(.06,.08,.03,20),metal,x,y+.015,z);add(new T.CylinderGeometry(.012,.012,.24,8),metal,x,y+.14,z);const h=add(new T.CylinderGeometry(.07,.12,.15,24,1,true),sh,x,y+.31,z);act(h,'المصباح',()=>{l.visible=!l.visible;sh.emissiveIntensity=l.visible?.7:0})}
 tableLamp(-2.07,.575,-.3);tableLamp(.1,.76,-2.3);
@@ -154,7 +156,7 @@ nx_.onclick=()=>{page=(page+1)%book.length;txt.textContent=book[page];noise(.25,
 const hit=(w,h,d,x,y,z,label,run)=>act(add(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}),x,y,z),label,run);
 const sit=(p,y,a)=>{if(thirdPerson){thirdPerson=false;rida.root.visible=false;rida.helper.visible=false;$('c').textContent='منظور ثالث'}pose=p;yaw=y;pitch=a};
 hit(1.8,.3,1.3,-1.22,.6,-1.2,'السرير',()=>sit('bed',-Math.PI/2,-.15));
-hit(.58,.68,.62,1.04,.67,-1.42,'الكرسي',()=>sit('chair',0,-.12));
+hit(.58,.68,.62,.68,.67,-1.42,'الكرسي',()=>sit('chair',0,-.12));
 hit(.22,.08,.34,1.17,.8,-2.12,'اقرأ الدفتر',()=>read(['دفتر رضا.\n\nاليوم أمطرت منذ الصباح. لم أخرج. لا بأس، المطر عذر مقبول.','قالت أمي إن البيت القديم يحتاج هواء. فتحت النافذة خمس دقائق ثم أغلقتها.','قائمة الغد:\n١. ترتيب الرف\n٢. الرد على الرسالة\n٣. ربما المشي قليلا']));
 hit(.2,.3,1.2,-2.13,1.65,-1.2,'خذ كتابا',()=>read(['«دليل الأشجار»\n\nالصنوبر لا يتخلى عن إبره في الشتاء. يبدلها ببطء، فلا يلاحظ أحد.','على الهامش، بخط رضا:\n«مثل الأيام».']));
 hit(.2,.14,.16,-1.93,.64,-.16,'افتح الكتاب',()=>read(['«رسائل لم ترسل»\n\nالصفحة الأولى فارغة، إلا من تاريخ قديم مشطوب.']));
@@ -229,6 +231,6 @@ let t0=0;const goal=new T.Vector3;C.position.set(px,1.6,pz);R.setAnimationLoop(t
   rida.arms.L.upper.rotation.x=-stride*.55;rida.arms.R.upper.rotation.x=stride*.55;
   rida.arms.L.lower.rotation.x=-.04;rida.arms.R.lower.rotation.x=-.04;
   rida.spine.rotation.z=Math.sin(t*.0011)*.012*(1-gait);rida.head.rotation.y=Math.sin(t*.0008)*.025;
-  const cameraTarget=pose?({chair:[1.04,1.18,-1.43],bed:[-.85,1.15,-.6],lie:[-1.9,.95,-1.2]}[pose]):thirdPerson?[T.MathUtils.clamp(px+Math.sin(yaw)*2.6+Math.cos(yaw)*.85,-W/2+.2,W/2-.2),T.MathUtils.clamp(1.75-pitch,1.25,3.2),T.MathUtils.clamp(pz+Math.cos(yaw)*2.6-Math.sin(yaw)*.85,-L/2+.2,L/2-.2)]:[px,1.6,pz];
+  const cameraTarget=pose?({chair:[.68,1.18,-1.43],bed:[-.85,1.15,-.6],lie:[-1.9,.95,-1.2]}[pose]):thirdPerson?[T.MathUtils.clamp(px+Math.sin(yaw)*2.6+Math.cos(yaw)*.85,-W/2+.2,W/2-.2),T.MathUtils.clamp(1.75-pitch,1.25,3.2),T.MathUtils.clamp(pz+Math.cos(yaw)*2.6-Math.sin(yaw)*.85,-L/2+.2,L/2-.2)]:[px,1.6,pz];
   C.position.lerp(goal.set(...cameraTarget),Math.min(1,d*(pose?3:12)));if(thirdPerson&&!pose)C.lookAt(px,1,pz);else C.rotation.set(pitch,yaw,0);C.updateMatrixWorld();ray.far=thirdPerson?5.5:2.3;ray.setFromCamera({x:0,y:0},C);const h=ray.intersectObjects(acts.map(a=>a.o))[0];cur=h&&acts.find(a=>a.o==h.object);btn.style.display=cur||pose?'block':'none';btn.textContent=pose?'انهض':cur?cur.label:'';b2.style.display=pose?'block':'none';b2.textContent={chair:'استعمل الحاسوب',bed:'استلق',lie:'نم'}[pose]||'';R.render(S,C)});
 </script></body></html>
