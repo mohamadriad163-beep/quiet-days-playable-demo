@@ -16,7 +16,7 @@ Open `http://localhost:8000`. No external network connection is required.
 ## Controls
 
 - On a phone, drag the left half of the screen to walk and the right half to look.
-- On a keyboard, use WASD to walk and drag/click to look and interact.
+- On a keyboard, use WASD to walk, hold Shift to jog, and drag/click to look and interact.
 - Use **منظور ثالث** (or `C`) to see and follow Rida in third-person.
 - Use **الهيكل** (or `J`) to show the rig bones.
 - Interact with highlighted objects using the bottom action button.
@@ -24,7 +24,7 @@ Open `http://localhost:8000`. No external network connection is required.
 
 ## Character
 
-`assets/rida-character.js` creates a reusable `THREE.SkinnedMesh` character with a named bone hierarchy, skin weights, basic walk/idle motion, and a skeleton-debug view. In this prototype Rida is intentionally a stylized procedural stand-in, not a finished realistic character model. The same factory is exposed as `window.createQuietDaysRida(THREE, scene)` for integration into another Three.js scene. Click **تنزيل Rida GLB** to export the rigged model with `Walk` and `Idle` animation clips.
+`assets/rida-character.js` creates a reusable `THREE.SkinnedMesh` character with a named bone hierarchy, skin weights, more articulated facial and clothing details, and a skeleton-debug view. The same factory is exposed as `window.createQuietDaysRida(THREE, scene)` for integration into another Three.js scene. Click **تنزيل Rida GLB** to export the rigged model with `Walk` and `Idle` animation clips.
 
 ## Models and audio
 

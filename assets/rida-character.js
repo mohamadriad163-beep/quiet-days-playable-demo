@@ -77,24 +77,44 @@
     const pants = 0x454746;
     const shoe = 0x342b27;
     const hair = 0x26221f;
-    addPart(new T.CylinderGeometry(0.17, 0.23, 0.58, 14), shirt, ids.Chest, [0, 1.14, 0]);
-    addPart(new T.BoxGeometry(0.37, 0.23, 0.23), pants, ids.Hips, [0, 0.81, 0]);
-    addPart(new T.CylinderGeometry(0.058, 0.073, 0.16, 10), skin, ids.Neck, [0, 1.53, 0]);
-    addPart(new T.SphereGeometry(0.14, 16, 12), skin, ids.Head, [0, 1.73, 0]);
-    addPart(new T.SphereGeometry(0.142, 14, 10), hair, ids.Head, [0, 1.82, 0.012], [0, 0, 0], [1, 0.52, 1.03]);
+    const clothDetail = 0x78877d;
+    const shirtGeometry = new T.SphereGeometry(1, 24, 16);
+    addPart(shirtGeometry, shirt, ids.Chest, [0, 1.2, 0], [0, 0, 0], [0.225, 0.32, 0.14]);
+    addPart(new T.SphereGeometry(1, 20, 12), pants, ids.Hips, [0, 0.83, 0], [0, 0, 0], [0.19, 0.13, 0.13]);
+    addPart(new T.CapsuleGeometry(0.052, 0.08, 4, 12), skin, ids.Neck, [0, 1.53, 0]);
+    addPart(new T.SphereGeometry(1, 24, 18), skin, ids.Head, [0, 1.735, 0], [0, 0, 0], [0.125, 0.17, 0.115]);
+    addPart(new T.SphereGeometry(1, 20, 12), hair, ids.Head, [0, 1.835, 0.012], [0, 0, 0], [0.132, 0.075, 0.12]);
+    addPart(new T.SphereGeometry(1, 16, 10), hair, ids.Head, [-0.119, 1.765, 0.012], [0, 0, 0], [0.022, 0.09, 0.09]);
+    addPart(new T.SphereGeometry(1, 16, 10), hair, ids.Head, [0.119, 1.765, 0.012], [0, 0, 0], [0.022, 0.09, 0.09]);
+    for (const side of ['L', 'R']) {
+      const x = side === 'L' ? -1 : 1;
+      addPart(new T.SphereGeometry(1, 12, 8), skin, ids.Head, [x * 0.127, 1.72, 0], [0, 0, 0], [0.025, 0.038, 0.027]);
+      addPart(new T.SphereGeometry(1, 12, 8), 0xf0dfca, ids.Head, [x * 0.047, 1.755, -0.097], [0, 0, 0], [0.023, 0.013, 0.012]);
+      addPart(new T.SphereGeometry(1, 10, 8), 0x33231f, ids.Head, [x * 0.047, 1.755, -0.108], [0, 0, 0], [0.009, 0.011, 0.008]);
+      addPart(new T.SphereGeometry(1, 10, 6), hair, ids.Head, [x * 0.047, 1.778, -0.096], [0, 0, x * -0.12], [0.027, 0.008, 0.01]);
+    }
+    addPart(new T.SphereGeometry(1, 12, 8), skin, ids.Head, [0, 1.716, -0.119], [0, 0, 0], [0.018, 0.026, 0.022]);
+    addPart(new T.SphereGeometry(1, 12, 8), 0x75463d, ids.Head, [0, 1.676, -0.105], [0, 0, 0], [0.025, 0.006, 0.008]);
+    addPart(new T.CylinderGeometry(0.12, 0.09, 0.035, 16), shirt, ids.Chest, [0, 1.49, -0.005]);
+    addPart(new T.BoxGeometry(0.012, 0.12, 0.008), clothDetail, ids.Chest, [0, 1.27, -0.137]);
+    addPart(new T.BoxGeometry(0.08, 0.06, 0.012), clothDetail, ids.Chest, [0.105, 1.31, -0.128]);
+    addPart(new T.BoxGeometry(0.39, 0.035, 0.24), shoe, ids.Hips, [0, 0.9, 0]);
 
     for (const side of ['L', 'R']) {
       const x = side === 'L' ? -0.11 : 0.11;
-      addPart(new T.CylinderGeometry(0.09, 0.078, 0.42, 10), pants, ids[`Thigh_${side}`], [x, 0.54, 0]);
-      addPart(new T.CylinderGeometry(0.064, 0.055, 0.36, 10), pants, ids[`Shin_${side}`], [x, 0.17, 0]);
-      addPart(new T.BoxGeometry(0.14, 0.08, 0.23), shoe, ids[`Foot_${side}`], [x, 0.055, -0.045]);
+      addPart(new T.CapsuleGeometry(0.078, 0.23, 4, 12), pants, ids[`Thigh_${side}`], [x, 0.54, 0]);
+      addPart(new T.CapsuleGeometry(0.054, 0.22, 4, 12), pants, ids[`Shin_${side}`], [x, 0.17, 0]);
+      addPart(new T.SphereGeometry(1, 16, 10), shoe, ids[`Foot_${side}`], [x, 0.055, -0.045], [0, 0, 0], [0.075, 0.04, 0.115]);
+      addPart(new T.BoxGeometry(0.12, 0.018, 0.2), 0x171514, ids[`Foot_${side}`], [x, 0.03, -0.045]);
       const armX = side === 'L' ? -0.35 : 0.35;
-      addPart(new T.CylinderGeometry(0.075, 0.064, 0.37, 10), shirt, ids[`UpperArm_${side}`], [armX, 1.31, 0], [0, 0, side === 'L' ? 0.05 : -0.05]);
-      addPart(new T.CylinderGeometry(0.057, 0.05, 0.33, 10), shirt, ids[`Forearm_${side}`], [armX, 0.96, 0]);
-      addPart(new T.SphereGeometry(0.06, 10, 8), skin, ids[`Hand_${side}`], [armX, 0.77, 0]);
-      addPart(new T.SphereGeometry(0.013, 8, 6), 0x241d19, ids.Head, [side === 'L' ? 0.048 : -0.048, 1.75, -0.126]);
+      addPart(new T.SphereGeometry(1, 16, 12), shirt, ids[`UpperArm_${side}`], [armX, 1.31, 0], [0, 0, side === 'L' ? 0.05 : -0.05], [0.085, 0.22, 0.085]);
+      addPart(new T.CapsuleGeometry(0.055, 0.2, 4, 12), shirt, ids[`Forearm_${side}`], [armX, 0.96, 0]);
+      addPart(new T.SphereGeometry(1, 12, 8), clothDetail, ids[`Forearm_${side}`], [armX, 0.79, 0], [0, 0, 0], [0.06, 0.025, 0.06]);
+      addPart(new T.SphereGeometry(1, 16, 10), skin, ids[`Hand_${side}`], [armX, 0.77, 0], [0, 0, 0], [0.055, 0.07, 0.045]);
+      for (let finger = 0; finger < 3; finger++) {
+        addPart(new T.CapsuleGeometry(0.012, 0.035, 3, 8), skin, ids[`Hand_${side}`], [armX + (finger - 1) * 0.023, 0.72, -0.008]);
+      }
     }
-    addPart(new T.SphereGeometry(0.024, 8, 6), skin, ids.Head, [0, 1.70, -0.14]);
 
     const geometry = new T.BufferGeometry();
     geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
