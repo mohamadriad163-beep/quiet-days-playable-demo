@@ -1,33 +1,120 @@
-# Quiet Days — Rida's Room
+# AnimatioGPT - System Overview
 
-A mobile-landscape first-person bedroom life-simulation prototype. This is an enhancement of the supplied prototype, not a rewrite: the room interactions, lighting, rain, notes, sleep flow, and generated sound effects are retained.
+AnimatioGPT is a system designed to generate interactive animations from user prompts, accompanied by scripts and interactive quizzes. It consists of a frontend interface and a backend composed of three sub-systems.
 
-## Run locally
+---
 
-Three.js and the GLB assets are included locally. Serve the folder over HTTP so the external GLB assets can load:
+## 1. Frontend (User Interface Layer)
 
-```sh
-cd quiet-days-enhanced
-python3 -m http.server 8000
+The frontend is the primary interface for users to interact with AnimatioGPT.
+
+### Responsibilities
+- Accept user input (topic, question, scenario)
+- Display generated animation video
+- Display script and interactive Q&A overlay
+- Provide playback control and interaction
+
+### Recommended Technologies
+| Technology | Purpose |
+|------------|---------|
+| React / Next.js | Component-based UI |
+| Three.js / WebGL | Real-time 3D animation rendering |
+| TailwindCSS / Chakra UI | Responsive design |
+| Socket.io / WebRTC | Stream animation in real-time |
+
+---
+
+## 2. Backend (Core System)
+
+The backend is the brain of AnimatioGPT and consists of three main sub-systems:
+
+### (A) AI Interpreter + Script/Q&A Generator
+- Interprets user input
+- Generates animation blueprint
+- Produces narration scripts
+- Creates quiz/checkpoint questions
+
+#### Example Output (JSON)
+
+```json
+{
+  "title": "How Black Holes Work",
+  "scenes": [
+    { "id": 1, "type": "3D", "objects": ["star","light"], "actions": ["collapse"] },
+    { "id": 2, "type": "narration", "voice": "female", "text": "A black hole forms..." }
+  ],
+  "scriptText": "...full narration...",
+  "quizQuestions": [
+    {"q": "What causes a black hole?", "answers": ["Star collapse","Fusion","",""], "correct": "Star collapse"}
+  ]
+}
 ```
 
-Open `http://localhost:8000`. No external network connection is required.
+## (B) Animation Engine
 
-## Controls
+- Converts blueprint into actual animations
+- Handles object positioning, transitions, camera movement, and lighting
+- Adds voiceovers and captions
 
-- On a phone, drag the left half of the screen to walk and the right half to look.
-- On a keyboard, use WASD to walk, hold Shift to jog, and drag/click to look and interact.
-- Use **منظور ثالث** (or `C`) to see and follow Rida in third-person.
-- Use **الهيكل** (or `J`) to show the rig bones.
-- Interact with highlighted objects using the bottom action button.
-- Use the speaker button to mute the generated ambience and effects.
+### Technology Options
 
-## Character
+| Technology         | Benefits                              |
+|-------------------|---------------------------------------|
+| Blender + Python   | High realism, automated rendering     |
+| Three.js / WebGPU  | Real-time rendering, interactivity    |
+| Unity / Unreal     | Asset libraries, physics, advanced animation |
 
-`assets/rida-character.js` creates a reusable `THREE.SkinnedMesh` character with a named bone hierarchy, skin weights, more articulated facial and clothing details, and a skeleton-debug view. The same factory is exposed as `window.createQuietDaysRida(THREE, scene)` for integration into another Three.js scene. Click **تنزيل Rida GLB** to export the rigged model with `Walk` and `Idle` animation clips.
+---
 
-## Models and audio
+## (C) Interactive Animation Generator
 
-The supplied GLB furniture and props remain in the room. The desk, coffee cart, and encyclopedia set now use additional supplied GLB models from `assets/glb/`; remaining custom furniture is still procedural and can be replaced as more matching assets become available.
+- Embeds interactive features into animations
+- Adds in-video checkpoints and questions
+- Supports branching paths based on user responses
+- Integrates overlays for text, hints, and highlights
 
-Rain, footsteps, and interaction sounds are generated with the Web Audio API; no recorded audio files were included. See [ASSET_SOURCES.md](ASSET_SOURCES.md) for asset provenance and license follow-up.
+### Example Interactive Output
+
+```json
+{
+  "videoURL": "animation-file.mp4",
+  "captions": "...",
+  "interactiveEvents": [
+    { "time": 50, "type": "question", "content": "Why do stars collapse?" }
+  ]
+}
+```
+
+## 3. System Workflow
+
+```text
+[User Input]
+     ↓
+Frontend → Backend
+     ↓
+AI Interpreter → generates script, scenes, questions
+     ↓
+Animation Engine → renders video frames
+     ↓
+Interactive Layer → adds quiz & interactive features
+     ↓
+Frontend → displays final animation + script + interactive content
+```
+
+## 4. Future Enhancements
+
+| Feature                     | Description                        |
+|------------------------------|------------------------------------|
+| Voice Cloning               | Personalized narrators             |
+| Motion-Captured Characters  | Realistic animations               |
+| 2D vs 3D Modes              | User chooses animation style       |
+| Storyboard Preview          | Edit before full render            |
+
+---
+
+## 5. Next Steps / Team Focus
+
+- Define API endpoints and request/response schema
+- Choose backend technology stack
+- Build MVP for single-topic animation generation
+- Integrate interactive quiz overlay
