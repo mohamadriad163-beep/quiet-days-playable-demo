@@ -7,6 +7,7 @@
 <script src="vendor/GLTFLoader.js"></script>
 <script src="vendor/GLTFExporter.js"></script>
 <script src="assets/rida-character.js"></script>
+<script src="assets/quiet-days-furniture.js"></script>
 <style>
 #c,#j,#d{position:fixed;right:12px;z-index:2;background:#0008;color:var(--fg);border:1px solid #fff4;border-radius:20px;padding:8px 13px;font:13px system-ui,sans-serif}
 #c{top:calc(46px + env(safe-area-inset-top,0px))}
@@ -60,8 +61,6 @@ const solid=[],loader=new T.GLTFLoader;let left=0,fail=[];
 function put(n,x,y,z,ry=0,block=false,s=1){left++;const raw=Uint8Array.from(atob(D[n]),c=>c.charCodeAt(0)).buffer;
 const done=()=>{if(!--left)$('h').textContent=fail.length?'تعذّر تحميل: '+fail:'اليسار: مشي · اليمين: نظر'};
 loader.parse(raw,'',g=>{const o=g.scene;o.scale.setScalar(s);o.rotation.y=ry;let b=new T.Box3().setFromObject(o);const c=b.getCenter(new T.Vector3);o.position.set(x-c.x,y-b.min.y,z-c.z);o.traverse(m=>{if(m.isMesh){m.receiveShadow=true;m.castShadow=n!='ceiling_fan'}});S.add(o);if(block)solid.push(new T.Box3().setFromObject(o));done()},()=>{fail.push(n);done()})}
-put('GothicBed_01',-1.22,0,-1.2,Math.PI/2,true);
-put('GothicCommode_01',1.95,0,-.9,-Math.PI/2,true);
 put('antique_ceramic_vase_01',1.95,1.215,-1.35);
 put('concrete_cat_statue',1.93,1.215,-.95,-Math.PI/2);
 put('carved_wooden_elephant',1.85,1.215,-.65,-1);
@@ -92,35 +91,16 @@ function loadExternal(name,x,y,z,targetSize,rotation=0,block=false){
     .catch(error=>{console.error(error);fail.push(name);done()});
 }
 const rida=window.createQuietDaysRida(T,S);
-// desk, chair, computer
-loadExternal('dining_table',.65,.18,-2.15,1.4,0,true);
+// Complete procedural furniture set. External decorative GLBs remain optional
+// and are not relied on for room navigation or collisions.
+const quietFurniture=window.createQuietDaysFurniture(T,S,act,block);
 loadExternal('CoffeeCart_01',1.55,0,.45,1.05,0,true);
-const chairFabric=M({color:0x465349,roughness:.96});
-const chairSeat=part(S,.46,.46,.11,chairFabric,.68,.55,-1.43);chairSeat.rotation.x=-Math.PI/2;
-const chairBackShape=new T.Shape();chairBackShape.moveTo(-.2,-.23);chairBackShape.lineTo(.2,-.23);chairBackShape.lineTo(.2,.13);chairBackShape.quadraticCurveTo(.2,.24,.1,.24);chairBackShape.lineTo(-.1,.24);chairBackShape.quadraticCurveTo(-.2,.24,-.2,.13);chairBackShape.closePath();
-const chairBackGeometry=new T.ExtrudeGeometry(chairBackShape,{depth:.08,bevelEnabled:true,bevelThickness:.018,bevelSize:.018,bevelSegments:5});chairBackGeometry.translate(0,0,-.04);
-const chairBack=add(chairBackGeometry,chairFabric,.68,.84,-1.18);chairBack.castShadow=true;
-const chairInset=part(S,.32,.36,.025,M({color:0x586557,roughness:.98}),.68,.84,-1.128);chairInset.castShadow=true;
-P(.37,.045,.34,dark,.68,.47,-1.43);
-for(const x of[.52,.84]){const support=add(new T.CylinderGeometry(.014,.02,.42,12),mid,x,.79,-1.19);support.castShadow=true}
-for(const x of[.52,.84])for(const z of[-1.59,-1.27]){const leg=add(new T.CylinderGeometry(.014,.027,.49,12),mid,x,.255,z);leg.castShadow=true}
-const keysM=M({map:canvas(256,96,g=>{g.fillStyle='#222';g.fillRect(0,0,256,96);g.fillStyle='#c9c2b0';for(let r=0;r<5;r++)for(let c=0;c<14;c++)g.fillRect(5+c*18,5+r*18,14,14)})});
-P(.42,.025,.15,keysM,.6,.773,-1.98);const mouse=add(new T.SphereGeometry(.035,16,10),black,.93,.775,-1.98);mouse.scale.set(.8,.5,1.3);
 const off=new T.MeshBasicMaterial({color:0x0b0d10}),on=new T.MeshBasicMaterial({map:canvas(256,160,g=>{g.fillStyle='#1d3346';g.fillRect(0,0,256,160);g.fillStyle='#cfe0ea';g.font='18px sans-serif';g.textAlign='center';g.fillText('رسالة غير مقروءة (1)',128,84)})});
-P(.6,.38,.035,black,.65,1.1,-2.25);P(.04,.16,.04,black,.65,.84,-2.27);P(.22,.015,.16,black,.65,.767,-2.25);
 const scr=add(new T.PlaneGeometry(.56,.34),off,.65,1.1,-2.23);act(scr,'الحاسوب',()=>scr.material=scr.material==off?on:off);
-block(.42,.94,-1.7,-1.15);
-// wardrobe
-P(.04,2.05,1.2,dark,-2.22,1.03,1.2);for(const z of[.62,1.78])P(.55,2.05,.04,mid,-1.96,1.03,z);for(const y of[.06,2.05])P(.57,.07,1.24,dark,-1.95,y,1.2);
-P(.04,.04,1.12,metal,-1.96,1.75,1.2);[0x4a3b30,0x1c1c1f,0x55606b,0x6b4a3a].forEach((c,i)=>P(.4,.75,.07,M({color:c}),-1.97,1.34,.85+i*.22));
-let open=false;const doors=[[.62,1],[1.78,-1]].map(([z,d])=>{const g=new T.Group;g.position.set(-1.68,0,z);S.add(g);act(part(g,.035,1.92,.575,mid,0,1.05,d*.29),'الخزانة',()=>open=!open);part(g,.02,1.6,.4,dark,.022,1.05,d*.29);part(g,.03,.16,.025,metal,.045,1.05,d*.52);return[g,d]});block(-2.25,-1.66,.6,1.8);
-// bedside table and lamps
-P(.48,.06,.42,mid,-2.02,.58,-.23);P(.36,.14,.31,dark,-2.02,.43,-.23);P(.32,.08,.025,mid,-2.02,.435,-.055);for(const x of[-2.18,-1.86])for(const z of[-.35,-.11]){const leg=add(new T.CylinderGeometry(.016,.03,.36,12),dark,x,.18,z);leg.castShadow=true}add(new T.SphereGeometry(.018,12,8),metal,-2.02,.435,-.033);block(-2.25,-1.8,-.45,-.03);
-[0x6d2f2a,0x2f4a3c,0xb59a6a].forEach((c,i)=>P(.15,.03,.11,M({color:c}),-1.93,.59+i*.031,-.16));
-function tableLamp(x,y,z){const sh=M({color:0xe8cf9e,emissive:0xffb766,emissiveIntensity:.7,side:T.DoubleSide}),l=new T.PointLight(0xffb060,.55,3.5,2);l.position.set(x,y+.3,z);S.add(l);add(new T.CylinderGeometry(.06,.08,.03,20),metal,x,y+.015,z);add(new T.CylinderGeometry(.012,.012,.24,8),metal,x,y+.14,z);const h=add(new T.CylinderGeometry(.07,.12,.15,24,1,true),sh,x,y+.31,z);act(h,'المصباح',()=>{l.visible=!l.visible;sh.emissiveIntensity=l.visible?.7:0})}
-tableLamp(-2.07,.575,-.3);tableLamp(.1,.76,-2.3);
+let open=false;const doors=quietFurniture.doors;
+window.addEventListener('quietdays:toggle-wardrobe',()=>{open=!open});
+// curtains
 // rug and curtains
-const rug=add(new T.PlaneGeometry(1.9,1.4),M({map:canvas(384,288,g=>{g.fillStyle='#5a1f1c';g.fillRect(0,0,384,288);['#c4a472','#1f2a3d','#c4a472'].forEach((c,i)=>{g.strokeStyle=c;g.lineWidth=8-i*2;g.strokeRect(12+i*16,12+i*16,360-i*32,264-i*32)});for(let x=80;x<320;x+=40)for(let y=80;y<220;y+=40){g.fillStyle=(x+y)%80?'#c4a472':'#1f2a3d';g.beginPath();g.moveTo(x,y-12);g.lineTo(x+12,y);g.lineTo(x,y+12);g.lineTo(x-12,y);g.fill()}}),roughness:1}),.1,.006,-.2);rug.rotation.x=-Math.PI/2;
 let shut=false;const cm=M({color:0x6e4b3c,side:T.DoubleSide}),curt=[-1,1].map(d=>{const g=new T.PlaneGeometry(.45,1.55,30,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*55)*.025);g.computeVertexNormals();const o=add(g,cm,d*.98,1.48,-2.42);act(o,'الستائر',()=>shut=!shut);return[o,d]});
 P(2.5,.03,.03,metal,0,2.28,-2.4);
 
@@ -155,7 +135,7 @@ const read=p=>{book=p;page=0;txt.textContent=p[0];reader.style.display='block';n
 nx_.onclick=()=>{page=(page+1)%book.length;txt.textContent=book[page];noise(.25,2500,.25,'bandpass')};cl.onclick=()=>reader.style.display='none';
 const hit=(w,h,d,x,y,z,label,run)=>act(add(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}),x,y,z),label,run);
 const sit=(p,y,a)=>{if(thirdPerson){thirdPerson=false;rida.root.visible=false;rida.helper.visible=false;$('c').textContent='منظور ثالث'}pose=p;yaw=y;pitch=a};
-hit(1.8,.3,1.3,-1.22,.6,-1.2,'السرير',()=>sit('bed',-Math.PI/2,-.15));
+window.addEventListener('quietdays:sit-bed',()=>sit('bed',-Math.PI/2,-.15));
 hit(.58,.68,.62,.68,.67,-1.42,'الكرسي',()=>sit('chair',0,-.12));
 hit(.22,.08,.34,1.17,.8,-2.12,'اقرأ الدفتر',()=>read(['دفتر رضا.\n\nاليوم أمطرت منذ الصباح. لم أخرج. لا بأس، المطر عذر مقبول.','قالت أمي إن البيت القديم يحتاج هواء. فتحت النافذة خمس دقائق ثم أغلقتها.','قائمة الغد:\n١. ترتيب الرف\n٢. الرد على الرسالة\n٣. ربما المشي قليلا']));
 hit(.2,.3,1.2,-2.13,1.65,-1.2,'خذ كتابا',()=>read(['«دليل الأشجار»\n\nالصنوبر لا يتخلى عن إبره في الشتاء. يبدلها ببطء، فلا يلاحظ أحد.','على الهامش، بخط رضا:\n«مثل الأيام».']));
