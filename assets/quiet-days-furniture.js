@@ -17,8 +17,35 @@
     const metal = material(0x9a8050, 0.3, 0.72);
     const glass = material(0x9db8c4, 0.12, 0.2);
 
-    function box(name, size, position, mat, rotationY = 0, bevel = false) {
-      const geometry = new THREE.BoxGeometry(size[0], size[1], size[2]);
+    function roundedBoxGeometry(width, height, depth) {
+      const radius = Math.min(0.045, width * 0.18, height * 0.18, depth * 0.18);
+      const halfWidth = width / 2;
+      const halfHeight = height / 2;
+      const shape = new THREE.Shape();
+      shape.moveTo(-halfWidth + radius, -halfHeight);
+      shape.lineTo(halfWidth - radius, -halfHeight);
+      shape.quadraticCurveTo(halfWidth, -halfHeight, halfWidth, -halfHeight + radius);
+      shape.lineTo(halfWidth, halfHeight - radius);
+      shape.quadraticCurveTo(halfWidth, halfHeight, halfWidth - radius, halfHeight);
+      shape.lineTo(-halfWidth + radius, halfHeight);
+      shape.quadraticCurveTo(-halfWidth, halfHeight, -halfWidth, halfHeight - radius);
+      shape.lineTo(-halfWidth, -halfHeight + radius);
+      shape.quadraticCurveTo(-halfWidth, -halfHeight, -halfWidth + radius, -halfHeight);
+      const bevel = Math.min(radius * 0.55, depth * 0.2);
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(0.001, depth - bevel * 2),
+        bevelEnabled: bevel > 0.001,
+        bevelSegments: 3,
+        bevelSize: bevel,
+        bevelThickness: bevel,
+        curveSegments: 3,
+      });
+      geometry.translate(0, 0, -(depth - bevel * 2) / 2);
+      return geometry;
+    }
+
+    function box(name, size, position, mat, rotationY = 0) {
+      const geometry = roundedBoxGeometry(size[0], size[1], size[2]);
       const mesh = new THREE.Mesh(geometry, mat);
       mesh.name = name;
       mesh.position.set(position[0], position[1], position[2]);
@@ -56,21 +83,7 @@
       return mesh;
     }
 
-    // Bed: solid wooden frame, mattress, duvet, pillows and headboard.
-    box('QD_Bed_Base', [1.62, 0.28, 2.16], [-1.22, 0.34, -1.20], wood);
-    box('QD_Bed_Mattress', [1.48, 0.22, 2.02], [-1.22, 0.58, -1.20], linen);
-    box('QD_Bed_Duvet', [1.46, 0.11, 1.22], [-1.22, 0.72, -1.02], fabric);
-    box('QD_Bed_Duvet_Fold', [1.46, 0.08, 0.32], [-1.22, 0.78, -0.48], cream);
-    box('QD_Bed_Headboard', [1.72, 1.05, 0.14], [-1.22, 0.86, -0.08], darkWood);
-    box('QD_Bed_Headboard_Pad', [1.50, 0.66, 0.055], [-1.22, 0.92, -0.015], fabric);
-    box('QD_Pillow_Left', [0.58, 0.16, 0.50], [-1.55, 0.82, -0.31], linen);
-    box('QD_Pillow_Right', [0.58, 0.16, 0.50], [-0.89, 0.82, -0.31], linen);
-    for (const x of [-1.86, -0.58]) {
-      for (const z of [-2.03, -0.37]) {
-        box('QD_Bed_Leg', [0.11, 0.26, 0.11], [x, 0.14, z], darkWood);
-      }
-    }
-    block(-2.03, -0.41, -2.28, -0.12);
+    // Bed is supplied by the detailed local GLB model.
     act(box('QD_Bed_Interaction', [1.66, 0.08, 2.20], [-1.22, 0.86, -1.20],
       new THREE.MeshBasicMaterial({ visible: false })), 'السرير',
       () => window.dispatchEvent(new CustomEvent('quietdays:sit-bed')));
@@ -86,10 +99,6 @@
     block(-2.42, -1.78, -0.98, -0.46);
 
     // Desk with monitor, keyboard, chair and work light.
-    box('QD_Desk_Top', [1.72, 0.10, 0.72], [0.62, 0.78, -2.10], lightWood);
-    for (const x of [-0.12, 1.36]) {
-      box('QD_Desk_Leg', [0.09, 0.74, 0.62], [x, 0.39, -2.10], darkWood);
-    }
     box('QD_Monitor', [0.82, 0.48, 0.08], [0.62, 1.20, -2.31], darkWood);
     box('QD_Monitor_Screen', [0.72, 0.38, 0.012], [0.62, 1.20, -2.257], glass);
     box('QD_Monitor_Stand', [0.09, 0.26, 0.07], [0.62, 0.91, -2.31], metal);

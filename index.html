@@ -67,6 +67,7 @@ put('carved_wooden_elephant',1.85,1.215,-.65,-1);
 put('lambis_shell',1.9,1.215,-.45);
 put('binder_notebook',1.17,.762,-2.12,Math.PI/2,false,.6);
 put('ceiling_fan',0,H-.53,0);
+put('GothicBed_01',-1.22,0,-1.2,Math.PI/2,true);
 const dark=M({color:0x3b2316,roughness:.55}),mid=M({color:0x5e3b22,roughness:.55}),metal=M({color:0x9a8050,metalness:.8,roughness:.35}),black=M({color:0x17171a,roughness:.5});
 function rb(w,h,d){const r=Math.min(.04,Math.min(w,h,d)*.25),a=w/2-r,b=h/2-r,q=new T.Shape();q.moveTo(-a,-b);q.lineTo(a,-b);q.lineTo(a,b);q.lineTo(-a,b);const g=new T.ExtrudeGeometry(q,{depth:d-2*r,bevelThickness:r,bevelSize:r,bevelSegments:5});g.translate(0,0,-(d-2*r)/2);return g}
 const grain=canvas(256,256,g=>{g.fillStyle='#d8c0a8';g.fillRect(0,0,256,256);for(let i=0;i<260;i++){const y=Math.random()*256;g.strokeStyle=Math.random()<.6?'#5a35201c':'#ffffff14';g.lineWidth=Math.random()*3;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(80,y+6,170,y-6,256,y);g.stroke()}});grain.wrapS=grain.wrapT=T.RepeatWrapping;for(const m of[dark,mid,wood]){m.map=grain;m.color.multiplyScalar(1.35)}
@@ -94,12 +95,12 @@ const rida=window.createQuietDaysRida(T,S);
 // Complete procedural furniture set. External decorative GLBs remain optional
 // and are not relied on for room navigation or collisions.
 const quietFurniture=window.createQuietDaysFurniture(T,S,act,block);
+loadExternal('dining_table',.65,.18,-2.15,1.4,0,true);
 loadExternal('CoffeeCart_01',1.55,0,.45,1.05,0,true);
 const off=new T.MeshBasicMaterial({color:0x0b0d10}),on=new T.MeshBasicMaterial({map:canvas(256,160,g=>{g.fillStyle='#1d3346';g.fillRect(0,0,256,160);g.fillStyle='#cfe0ea';g.font='18px sans-serif';g.textAlign='center';g.fillText('رسالة غير مقروءة (1)',128,84)})});
 const scr=add(new T.PlaneGeometry(.56,.34),off,.65,1.1,-2.23);act(scr,'الحاسوب',()=>scr.material=scr.material==off?on:off);
 let open=false;const doors=quietFurniture.doors;
 window.addEventListener('quietdays:toggle-wardrobe',()=>{open=!open});
-// curtains
 // rug and curtains
 let shut=false;const cm=M({color:0x6e4b3c,side:T.DoubleSide}),curt=[-1,1].map(d=>{const g=new T.PlaneGeometry(.45,1.55,30,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*55)*.025);g.computeVertexNormals();const o=add(g,cm,d*.98,1.48,-2.42);act(o,'الستائر',()=>shut=!shut);return[o,d]});
 P(2.5,.03,.03,metal,0,2.28,-2.4);
